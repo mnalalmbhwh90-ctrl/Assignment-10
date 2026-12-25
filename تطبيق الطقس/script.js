@@ -8,16 +8,10 @@ const cityNameEl = document.getElementById('cityName');
 const temperatureEl = document.getElementById('temperature');
 const weatherDescEl = document.getElementById('weatherDesc');
 const windSpeedEl = document.getElementById('windSpeed');
-
-// مفتاح التخزين المحلي
 const STORAGE_KEY = 'recent_weather_cities';
-
-// تحميل عمليات البحث السابقة عند فتح الصفحة
 document.addEventListener('DOMContentLoaded', () => {
     renderRecentSearches();
 });
-
-// البحث عند الضغط على الزر أو مفتاح Enter
 searchBtn.addEventListener('click', () => handleSearch(cityInput.value));
 cityInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') handleSearch(cityInput.value);
@@ -34,7 +28,6 @@ async function handleSearch(query) {
     weatherCard.classList.add('hidden');
 
     try {
-        // 1. جلب إحداثيات المدينة باستخدام Geocoding API
         const geoUrl = `https://open-meteo.com{encodeURIComponent(city)}&count=1&language=ar&format=json`;
         const geoRes = await fetch(geoUrl);
         const geoData = await geoRes.json();
@@ -46,14 +39,10 @@ async function handleSearch(query) {
 
         const location = geoData.results[0];
         const { latitude, longitude, name, country } = location;
-
-        // 2. جلب بيانات الطقس الحالية باستخدام الإحداثيات
         const weatherUrl = `https://open-meteo.com{latitude}&longitude=${longitude}&current_weather=true`;
         const weatherRes = await fetch(weatherUrl);
         const weatherData = await weatherRes.json();
         const current = weatherData.current_weather;
-
-        // 3. عرض البيانات في الواجهة
         cityNameEl.textContent = `${name}${country ? '، ' + country : ''}`;
         temperatureEl.textContent = Math.round(current.temperature);
         windSpeedEl.textContent = current.windspeed;
@@ -61,8 +50,6 @@ async function handleSearch(query) {
 
         statusMessage.textContent = '';
         weatherCard.classList.remove('hidden');
-
-        // 4. حفظ المدينة في localStorage
         saveSearch(name);
         cityInput.value = '';
 
@@ -70,9 +57,7 @@ async function handleSearch(query) {
         statusMessage.textContent = 'حدث خطأ أثناء الاتصال بالخادم. تحقق من اتصال الإنترنت.';
         console.error(error);
     }
-}
-
-// حفظ المدينة في localStorage بدون تكرار (بحد أقصى 5 مدن)
+} 
 function saveSearch(city) {
     let searches = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
     searches = searches.filter(item => item.toLowerCase() !== city.toLowerCase());
@@ -82,8 +67,6 @@ function saveSearch(city) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(searches));
     renderRecentSearches();
 }
-
-// عرض أزرار عمليات البحث الأخيرة
 function renderRecentSearches() {
     const searches = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
     recentList.innerHTML = '';
@@ -96,8 +79,6 @@ function renderRecentSearches() {
         recentList.appendChild(btn);
     });
 }
-
-// ترجمة رمز الطقس إلى وصف عربي
 function getWeatherDescription(code) {
     if (code === 0) return 'سماء صافية ☀️';
     if (code <= 3) return 'غائم جزئياً ⛅';
